@@ -1,0 +1,72 @@
+{
+  "cloud": {
+    "broker": "5719ead78bbf4c12a926f2dfe8dcc0c3.s1.eu.hivemq.cloud",
+    "port": 8883,
+    "username": "ESP32",
+    "password": "123456aB"
+  },
+  "local": {
+    "broker": "localhost",
+    "port": 1883,
+    "username": null,
+    "password": null
+  },
+  "home": {
+    "id": "home_001",
+    "name": "My Smart Home",
+    "location": "Hanoi, Vietnam",
+    "timezone": "Asia/Ho_Chi_Minh"
+  },
+  "topics": {
+    "commands": {
+      "from_cloud": "smarthome/{home_id}/commands/{device_type}/{device_id}",
+      "to_local": "devices/{device_type}/{device_id}/cmd"
+    },
+    "data": {
+      "from_local": "devices/{device_type}/{device_id}/data",
+      "to_cloud": "smarthome/{home_id}/data/{device_type}/{device_id}"
+    },
+    "status": {
+      "from_local": "devices/{device_type}/{device_id}/status",
+      "to_cloud": "smarthome/{home_id}/status/{device_type}/{device_id}"
+    },
+    "discovery": {
+      "from_local": "devices/+/+/discovery",
+      "to_cloud": "smarthome/{home_id}/discovery"
+    }
+  },
+  "device_types": {
+    "light": {
+      "commands": ["on", "off", "dim", "color"],
+      "data_fields": ["power", "brightness", "color", "energy_usage"]
+    },
+    "sensor": {
+      "commands": ["calibrate", "reset"],
+      "data_fields": ["temperature", "humidity", "pressure", "air_quality"]
+    },
+    "switch": {
+      "commands": ["on", "off", "toggle"],
+      "data_fields": ["state", "energy_usage"]
+    },
+    "camera": {
+      "commands": ["capture", "record", "pan", "tilt"],
+      "data_fields": ["motion_detected", "last_capture", "recording_status"]
+    },
+    "door": {
+      "commands": ["lock", "unlock"],
+      "data_fields": ["lock_status", "door_open", "battery_level"]
+    },
+    "alarm": {
+      "commands": ["arm", "disarm", "test"],
+      "data_fields": ["armed", "triggered", "sensor_status"]
+    }
+  },
+  "rooms": [
+    "living_room",
+    "bedroom",
+    "kitchen",
+    "bathroom",
+    "garden",
+    "garage"
+  ]
+} 

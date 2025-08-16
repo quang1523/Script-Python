@@ -1,0 +1,83 @@
+# Smart Home System Environment Variables Template
+# 
+# HƯỚNG DẪN SỬ DỤNG:
+# 1. Copy file này thành '.env' (không có .txt)
+# 2. Thay thế tất cả các giá trị placeholder bằng thông tin thực tế
+# 3. Đảm bảo file .env không được commit lên git
+#
+# Copy command: cp env_template.txt .env
+# Hoặc: copy env_template.txt .env (Windows)
+
+# ===========================================
+# SUPABASE CONFIGURATION
+# ===========================================
+# Lấy từ Supabase project settings → API
+# URL format: https://your-project-id.supabase.co
+SUPABASE_URL=https://your-project-id.supabase.co
+SUPABASE_KEY=your-anon-key-here
+
+# ===========================================
+# MQTT CONFIGURATION
+# ===========================================
+# Local MQTT Broker (thường là Mosquitto)
+MQTT_LOCAL_HOST=localhost
+MQTT_LOCAL_PORT=1883
+MQTT_LOCAL_USERNAME=
+MQTT_LOCAL_PASSWORD=
+
+# Cloud MQTT Broker (HiveMQ Cloud SSL)
+# Từ HiveMQ Cloud dashboard
+MQTT_CLOUD_HOST=5719ead78bbf4c12a926f2dfe8dcc0c3.s1.eu.hivemq.cloud
+MQTT_CLOUD_PORT=8883
+MQTT_CLOUD_USERNAME=ESP32
+MQTT_CLOUD_PASSWORD=your-hivemq-password
+MQTT_CLOUD_USE_SSL=True
+MQTT_CLOUD_CLIENT_ID=mqtts_smart_home
+
+# ===========================================
+# DASHBOARD CONFIGURATION
+# ===========================================
+DASHBOARD_PORT=5000
+DASHBOARD_HOST=0.0.0.0
+DASHBOARD_DEBUG=False
+
+# ===========================================
+# SMART HOME CONFIGURATION
+# ===========================================
+# System settings
+SYSTEM_NAME=My Smart Home
+HOME_LOCATION=Vietnam
+TIMEZONE=Asia/Ho_Chi_Minh
+
+# Device settings  
+DEVICE_TIMEOUT=30
+SENSOR_UPDATE_INTERVAL=5
+COMMAND_TIMEOUT=10
+
+# ===========================================
+# LOGGING CONFIGURATION
+# ===========================================
+LOG_LEVEL=INFO
+LOG_FILE=smart_home.log
+LOG_MAX_SIZE=10MB
+LOG_BACKUP_COUNT=5
+
+# ===========================================
+# SECURITY CONFIGURATION
+# ===========================================
+# Secret key for Flask sessions (tạo một key ngẫu nhiên mạnh)
+# Có thể dùng: python -c "import secrets; print(secrets.token_hex(32))"
+SECRET_KEY=your-very-secret-key-here-please-change-this
+
+# API keys for external services (tùy chọn)
+WEATHER_API_KEY=your-weather-api-key
+NOTIFICATION_API_KEY=your-notification-api-key
+
+# ===========================================
+# EXAMPLE VALUES FOR TESTING
+# ===========================================
+# Uncomment and modify these for quick testing:
+# SUPABASE_URL=https://example.supabase.co
+# SUPABASE_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+# MQTT_CLOUD_HOST=broker.emqx.io
+# SECRET_KEY=my-secret-key-for-development-only 

@@ -1,0 +1,531 @@
+{% extends "base.html" %} {% block title %}Smart Home Dashboard{% endblock %} {%
+block extra_head %}
+<!-- CSS riêng của dashboard -->
+<link
+  rel="stylesheet"
+  href="{{ url_for('static', filename='css/dashboard.css') }}?v=20241222"
+/>
+{% endblock %} {% block content %}
+<!-- Header -->
+<header class="header">
+  <div class="header-content">
+    <div class="logo">
+      <i class="fas fa-home"></i>
+      <h1>Smart Home Dashboard</h1>
+    </div>
+
+    <div class="system-status">
+      <div class="status-item" id="local-status">
+        <i class="fas fa-server"></i>
+        <span>Local MQTT</span>
+        <div class="status-indicator offline"></div>
+        <div class="tooltip" id="local-mqtt-tooltip">
+          <div class="tooltip-content">
+            <div class="tooltip-title">Local MQTT Broker</div>
+            <div class="tooltip-text">
+              <strong>IP Address:</strong>
+              <span id="local-ip">Loading...</span><br />
+              <strong>Port:</strong> 1883<br />
+              <strong>Protocol:</strong> MQTT v3.1.1
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="status-item" id="cloud-status">
+        <i class="fas fa-cloud"></i>
+        <span>Cloud MQTT</span>
+        <div class="status-indicator offline"></div>
+      </div>
+      <div class="status-item" id="device-count">
+        <i class="fas fa-microchip"></i>
+        <span>Devices: <span id="device-count-value">0</span></span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- Main Content -->
+<main class="main-content">
+  <!-- Dashboard Overview -->
+  <section class="overview-section">
+    <div class="section-header">
+      <h2><i class="fas fa-chart-bar"></i> Tổng quan hệ thống</h2>
+      <div class="section-actions">
+        <button
+          id="refresh-supabase"
+          class="btn-refresh"
+          title="Tải lại dữ liệu từ Supabase"
+        >
+          <i class="fas fa-sync-alt"></i>
+          Refresh Supabase
+        </button>
+        <button
+          id="debug-supabase"
+          class="btn-refresh"
+          title="Debug Supabase data"
+          style="background: #6b7280"
+        >
+          <i class="fas fa-bug"></i>
+          Debug
+        </button>
+        <div class="data-source-indicator">
+          <div class="indicator-item">
+            <i class="fas fa-broadcast-tower"></i>
+            <span>Real-time</span>
+            <div class="status-dot online" id="realtime-status"></div>
+          </div>
+          <div class="indicator-item">
+            <i class="fas fa-database"></i>
+            <span>Supabase</span>
+            <div class="status-dot offline" id="supabase-status"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">
+          <i class="fas fa-bolt"></i>
+        </div>
+        <div class="stat-content">
+          <h3 id="current-power">-- W</h3>
+          <p>Điện năng tiêu thụ hiện tại</p>
+          <small id="current-power-source" class="data-source"
+            >Đang tải...</small
+          >
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon">
+          <i class="fas fa-chart-line"></i>
+        </div>
+        <div class="stat-content">
+          <h3 id="avg-power">-- W</h3>
+          <p>Điện năng tiêu thụ trung bình</p>
+          <small id="avg-power-source" class="data-source">Đang tải...</small>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon">
+          <i class="fas fa-calculator"></i>
+        </div>
+        <div class="stat-content">
+          <h3 id="total-energy">-- kWh</h3>
+          <p>Tổng điện năng tiêu thụ</p>
+          <small id="total-energy-source" class="data-source">24h qua</small>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon">
+          <i class="fas fa-shield-alt"></i>
+        </div>
+        <div class="stat-content">
+          <h3 id="security-status">AN TOÀN</h3>
+          <p>Tình trạng bảo mật</p>
+          <small id="security-source" class="data-source">Real-time</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Charts Section -->
+  <section class="charts-section">
+    <div class="chart-container">
+      <div class="chart-card">
+        <h3>
+          <i class="fas fa-chart-line"></i> Nhiệt độ & Độ ẩm theo thời gian
+        </h3>
+        <canvas id="tempHumidityChart"></canvas>
+      </div>
+
+      <div class="chart-card">
+        <h3><i class="fas fa-chart-pie"></i> Phân bổ thiết bị theo phòng</h3>
+        <canvas id="roomDistributionChart"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- Devices Section -->
+  <section class="devices-section">
+    <div class="section-header">
+      <h2><i class="fas fa-microchip"></i> Thiết bị Smart Home</h2>
+      <div class="section-actions">
+        <button
+          id="manage-rooms-btn"
+          class="btn-refresh"
+          title="Quản lý phòng"
+          style="background: #8b5cf6"
+        >
+          <i class="fas fa-home"></i>
+          Quản lý phòng
+        </button>
+        <button
+          id="add-device-btn"
+          class="btn-refresh"
+          title="Thêm thiết bị mới"
+        >
+          <i class="fas fa-plus"></i>
+          Thêm thiết bị
+        </button>
+        <button
+          id="debug-devices"
+          class="btn-refresh"
+          title="Debug devices"
+          style="background: #06b6d4"
+        >
+          <i class="fas fa-search"></i>
+          Debug Devices
+        </button>
+      </div>
+    </div>
+
+    <!-- Room Filter -->
+    <div class="room-filter">
+      <button class="filter-btn active" data-room="all">Tất cả</button>
+      <button class="filter-btn" data-room="living_room">Phòng khách</button>
+      <button class="filter-btn" data-room="bedroom">Phòng ngủ</button>
+      <button class="filter-btn" data-room="kitchen">Nhà bếp</button>
+      <button class="filter-btn" data-room="bathroom">Phòng tắm</button>
+      <button class="filter-btn" data-room="garage">Garage</button>
+      <button class="filter-btn" data-room="garden">Sân vườn</button>
+    </div>
+
+    <!-- Devices Grid -->
+    <div class="devices-grid" id="devices-grid">
+      <!-- Devices will be populated by JavaScript -->
+    </div>
+  </section>
+
+  <!-- Logs Section -->
+  <section class="logs-section">
+    <h2><i class="fas fa-list"></i> System Logs</h2>
+    <div class="logs-container" id="logs-container">
+      <!-- Logs will be populated by JavaScript -->
+    </div>
+  </section>
+</main>
+
+<!-- Device Control Modal -->
+<div id="deviceModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 id="modal-device-title">Device Control</h3>
+      <span class="close" id="modal-close">&times;</span>
+    </div>
+    <div class="modal-body">
+      <div id="device-controls">
+        <!-- Controls will be generated dynamically -->
+      </div>
+      <div id="device-data">
+        <!-- Real-time data display -->
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add Device Modal -->
+<div id="addDeviceModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>Thêm thiết bị mới</h3>
+      <span class="close" id="add-device-close">&times;</span>
+    </div>
+    <div class="modal-body">
+      <form id="add-device-form">
+        <div class="form-group">
+          <label for="device-mac">MAC Address *</label>
+          <input
+            type="text"
+            id="device-mac"
+            name="mac_address"
+            required
+            placeholder="AA:BB:CC:DD:EE:FF"
+            pattern="^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$"
+          />
+          <small>Định dạng: AA:BB:CC:DD:EE:FF</small>
+        </div>
+
+        <div class="form-group">
+          <label for="device-name">Tên thiết bị *</label>
+          <input
+            type="text"
+            id="device-name"
+            name="name"
+            required
+            placeholder="Đèn phòng khách"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="device-type">Loại thiết bị *</label>
+          <select id="device-type" name="device_type" required>
+            <option value="">Chọn loại thiết bị</option>
+            <option value="light">Đèn</option>
+            <option value="fan">Quạt</option>
+            <option value="switch">Công tắc</option>
+            <option value="sensor">Cảm biến</option>
+            <option value="camera">Camera</option>
+            <option value="lock">Khóa cửa</option>
+            <option value="curtain">Rèm cửa</option>
+            <option value="alarm">Báo động</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="device-room">Phòng *</label>
+          <select id="device-room" name="room" required>
+            <option value="">Chọn phòng</option>
+            <option value="living_room">Phòng khách</option>
+            <option value="bedroom">Phòng ngủ</option>
+            <option value="kitchen">Nhà bếp</option>
+            <option value="bathroom">Phòng tắm</option>
+            <option value="garage">Garage</option>
+            <option value="garden">Sân vườn</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="device-manufacturer">Nhà sản xuất</label>
+          <input
+            type="text"
+            id="device-manufacturer"
+            name="manufacturer"
+            placeholder="ESP32, Arduino, Xiaomi..."
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="device-model">Model</label>
+          <input
+            type="text"
+            id="device-model"
+            name="model"
+            placeholder="ESP32-WROOM-32, NodeMCU..."
+          />
+        </div>
+
+        <div class="form-actions">
+          <button type="button" id="cancel-add-device" class="btn-cancel">
+            <i class="fas fa-times"></i>
+            Hủy
+          </button>
+          <button type="submit" class="btn-submit">
+            <i class="fas fa-plus"></i>
+            Thêm thiết bị
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Manage Rooms Modal -->
+<div id="manageRoomsModal" class="modal">
+  <div class="modal-content" style="max-width: 800px">
+    <div class="modal-header">
+      <h3>Quản lý phòng</h3>
+      <span class="close" id="manage-rooms-close">&times;</span>
+    </div>
+    <div class="modal-body">
+      <!-- Add Room Section -->
+      <div class="manage-section">
+        <h4><i class="fas fa-plus-circle"></i> Thêm phòng mới</h4>
+        <form id="add-room-form" class="inline-form">
+          <div class="form-row">
+            <input
+              type="text"
+              id="room-name"
+              name="name"
+              placeholder="Tên phòng (VD: Phòng ngủ 2)"
+              required
+            />
+            <select id="room-type" name="type" required>
+              <option value="">Chọn loại phòng</option>
+              <option value="living_room">Phòng khách</option>
+              <option value="bedroom">Phòng ngủ</option>
+              <option value="kitchen">Nhà bếp</option>
+              <option value="bathroom">Phòng tắm</option>
+              <option value="garage">Garage</option>
+              <option value="garden">Sân vườn</option>
+              <option value="office">Văn phòng</option>
+              <option value="balcony">Ban công</option>
+              <option value="storage">Kho</option>
+            </select>
+            <button type="submit" class="btn-submit compact">
+              <i class="fas fa-plus"></i>
+              Thêm
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Existing Rooms Section -->
+      <div class="manage-section">
+        <h4><i class="fas fa-list"></i> Phòng hiện có</h4>
+        <div id="rooms-list" class="rooms-list">
+          <!-- Rooms will be populated by JavaScript -->
+        </div>
+      </div>
+
+      <!-- Devices Management Section -->
+      <div class="manage-section">
+        <h4><i class="fas fa-microchip"></i> Quản lý thiết bị</h4>
+        <div id="devices-management" class="devices-management">
+          <!-- Devices will be populated by JavaScript -->
+        </div>
+      </div>
+
+      <!-- Blacklist Management Section -->
+      <div class="manage-section">
+        <h4><i class="fas fa-ban"></i> Thiết bị bị chặn</h4>
+        <p class="section-description">
+          Các thiết bị đã bị xóa sẽ không thể tự động đăng ký lại thông qua
+          discovery.
+        </p>
+        <div class="blacklist-actions">
+          <button type="button" id="refresh-blacklist" class="btn-info compact">
+            <i class="fas fa-sync"></i>
+            Làm mới
+          </button>
+          <button type="button" id="clear-blacklist" class="btn-danger compact">
+            <i class="fas fa-trash"></i>
+            Xóa tất cả
+          </button>
+        </div>
+        <div id="blacklist-devices" class="blacklist-devices">
+          <!-- Blacklist will be populated by JavaScript -->
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Confirmation Modal -->
+<div id="confirmModal" class="modal">
+  <div class="modal-content" style="max-width: 400px">
+    <div class="modal-header">
+      <h3 id="confirm-title">Xác nhận</h3>
+      <span class="close" id="confirm-close">&times;</span>
+    </div>
+    <div class="modal-body">
+      <p id="confirm-message">Bạn có chắc chắn muốn thực hiện hành động này?</p>
+      <div class="form-actions">
+        <button type="button" id="confirm-cancel" class="btn-cancel">
+          <i class="fas fa-times"></i>
+          Hủy
+        </button>
+        <button type="button" id="confirm-ok" class="btn-danger">
+          <i class="fas fa-check"></i>
+          Xác nhận
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Device Discovery Confirmation Modal -->
+<div id="discoveryModal" class="modal">
+  <div class="modal-content" style="max-width: 500px">
+    <div class="modal-header">
+      <h3><i class="fas fa-search"></i> Phát hiện thiết bị mới!</h3>
+      <span class="close" id="discovery-close">&times;</span>
+    </div>
+    <div class="modal-body">
+      <div class="discovery-info">
+        <div class="discovery-icon">
+          <i class="fas fa-microchip" id="discovery-device-icon"></i>
+        </div>
+        <div class="discovery-details">
+          <h4 id="discovery-device-name">Thiết bị mới</h4>
+          <div class="discovery-specs">
+            <div class="spec-item">
+              <span class="spec-label">Loại thiết bị:</span>
+              <span class="spec-value" id="discovery-device-type">-</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-label">MAC Address:</span>
+              <span class="spec-value" id="discovery-mac-address">-</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-label">Phòng:</span>
+              <span class="spec-value" id="discovery-room">-</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-label">Nhà sản xuất:</span>
+              <span class="spec-value" id="discovery-manufacturer">-</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-label">Model:</span>
+              <span class="spec-value" id="discovery-model">-</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-label">Firmware:</span>
+              <span class="spec-value" id="discovery-firmware">-</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-label">IP Address:</span>
+              <span class="spec-value" id="discovery-ip">-</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="discovery-message">
+        <p>
+          <i class="fas fa-info-circle"></i> Một thiết bị mới đã được phát hiện
+          trên mạng. Bạn có muốn thêm thiết bị này vào hệ thống Smart Home
+          không?
+        </p>
+      </div>
+
+      <div class="form-actions discovery-actions">
+        <button type="button" id="discovery-reject" class="btn-cancel">
+          <i class="fas fa-times"></i>
+          Từ chối
+        </button>
+        <button type="button" id="discovery-accept" class="btn-submit">
+          <i class="fas fa-plus"></i>
+          Thêm vào hệ thống
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Loading Spinner -->
+<div id="loading" class="loading">
+  <div class="spinner"></div>
+  <p>Đang kết nối...</p>
+  <small style="margin-top: 1rem; opacity: 0.7">
+    Nhấn ESC hoặc Enter để bỏ qua loading<br />
+    Hoặc click vào màn hình này
+  </small>
+</div>
+
+<!-- Notification -->
+<div id="notification" class="notification">
+  <i class="fas fa-info-circle"></i>
+  <span id="notification-text"></span>
+  <button id="notification-close">&times;</button>
+</div>
+{% endblock %} {% block extra_scripts %}
+<!-- Thư viện cần cho trang dashboard -->
+<script
+  defer
+  src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"
+></script>
+<script
+  defer
+  src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.5.0/socket.io.js"
+></script>
+
+<!-- JS riêng của dashboard -->
+<script
+  defer
+  src="{{ url_for('static', filename='js/dashboard.js') }}?v=20241222"
+></script>
+{% endblock %}

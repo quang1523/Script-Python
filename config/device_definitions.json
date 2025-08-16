@@ -1,0 +1,341 @@
+{
+  "device_types": {
+    "esp32": {
+      "display_name": "ESP32 Sensor Hub",
+      "description": "ESP32 microcontroller với multiple sensors",
+      "category": "sensor",
+      "icon": "microchip",
+      "default_sensors": [
+        "temperature",
+        "humidity", 
+        "light_level",
+        "motion"
+      ],
+      "optional_sensors": [
+        "air_quality",
+        "sound_level",
+        "battery_level"
+      ],
+      "update_interval": 30,
+      "sample_data": {
+        "temperature": 25.5,
+        "humidity": 65.0,
+        "light_level": 75.0,
+        "motion": false
+      }
+    },
+    "light": {
+      "display_name": "Smart Light",
+      "description": "Đèn thông minh có thể điều khiển",
+      "category": "actuator",
+      "icon": "lightbulb",
+      "default_sensors": [
+        "power",
+        "brightness"
+      ],
+      "optional_sensors": [
+        "color",
+        "energy_usage"
+      ],
+      "controllable_sensors": [
+        "power",
+        "brightness", 
+        "color"
+      ],
+      "update_interval": 5,
+      "sample_data": {
+        "power": true,
+        "brightness": 80,
+        "color": "#FFFFFF",
+        "energy_usage": 12.5
+      }
+    },
+    "switch": {
+      "display_name": "Smart Switch", 
+      "description": "Công tắc thông minh",
+      "category": "actuator",
+      "icon": "toggle-switch",
+      "default_sensors": [
+        "power"
+      ],
+      "optional_sensors": [
+        "energy_usage"
+      ],
+      "controllable_sensors": [
+        "power"
+      ],
+      "update_interval": 5,
+      "sample_data": {
+        "power": true,
+        "energy_usage": 5.2
+      }
+    },
+    "camera": {
+      "display_name": "Security Camera",
+      "description": "Camera an ninh", 
+      "category": "security",
+      "icon": "camera",
+      "default_sensors": [
+        "motion"
+      ],
+      "optional_sensors": [
+        "battery_level"
+      ],
+      "update_interval": 1,
+      "sample_data": {
+        "motion": false,
+        "battery_level": 85
+      }
+    },
+    "door": {
+      "display_name": "Smart Door Lock",
+      "description": "Khóa cửa thông minh",
+      "category": "security", 
+      "icon": "door-closed",
+      "default_sensors": [
+        "door_open",
+        "lock_status"
+      ],
+      "optional_sensors": [
+        "battery_level"
+      ],
+      "controllable_sensors": [
+        "lock_status"
+      ],
+      "update_interval": 5,
+      "sample_data": {
+        "door_open": false,
+        "lock_status": true,
+        "battery_level": 78
+      }
+    },
+    "rfid": {
+      "display_name": "RFID Reader",
+      "description": "Đầu đọc thẻ RFID",
+      "category": "security",
+      "icon": "id-card", 
+      "default_sensors": [
+        "card_id",
+        "access_granted"
+      ],
+      "optional_sensors": [
+        "user_id"
+      ],
+      "update_interval": 1,
+      "sample_data": {
+        "card_id": "1234567890",
+        "user_id": "user_001",
+        "access_granted": true
+      }
+    },
+    "sensor": {
+      "display_name": "Environmental Sensor",
+      "description": "Cảm biến môi trường độc lập",
+      "category": "sensor",
+      "icon": "thermometer",
+      "default_sensors": [
+        "temperature",
+        "humidity"
+      ],
+      "optional_sensors": [
+        "pressure",
+        "air_quality",
+        "light_level"
+      ],
+      "update_interval": 60,
+      "sample_data": {
+        "temperature": 23.2,
+        "humidity": 58.0,
+        "pressure": 1013.25
+      }
+    }
+  },
+  "sensor_types": {
+    "environmental": {
+      "temperature": {
+        "display_name": "Temperature",
+        "unit": "°C",
+        "data_type": "number",
+        "min_value": -50.0,
+        "max_value": 70.0,
+        "decimal_places": 1,
+        "typical_range": [18, 30],
+        "description": "Nhiệt độ môi trường"
+      },
+      "humidity": {
+        "display_name": "Humidity", 
+        "unit": "%",
+        "data_type": "number",
+        "min_value": 0.0,
+        "max_value": 100.0,
+        "decimal_places": 1,
+        "typical_range": [40, 70],
+        "description": "Độ ẩm không khí"
+      },
+      "pressure": {
+        "display_name": "Air Pressure",
+        "unit": "hPa", 
+        "data_type": "number",
+        "min_value": 800.0,
+        "max_value": 1200.0,
+        "decimal_places": 2,
+        "typical_range": [1000, 1030],
+        "description": "Áp suất không khí"
+      },
+      "air_quality": {
+        "display_name": "Air Quality Index",
+        "unit": "AQI",
+        "data_type": "number",
+        "min_value": 0.0,
+        "max_value": 500.0,
+        "decimal_places": 0,
+        "typical_range": [0, 100],
+        "description": "Chỉ số chất lượng không khí"
+      },
+      "light_level": {
+        "display_name": "Light Level",
+        "unit": "lux",
+        "data_type": "number", 
+        "min_value": 0.0,
+        "max_value": 100000.0,
+        "decimal_places": 1,
+        "typical_range": [10, 1000],
+        "description": "Mức độ ánh sáng"
+      },
+      "sound_level": {
+        "display_name": "Sound Level",
+        "unit": "dB",
+        "data_type": "number",
+        "min_value": 0.0,
+        "max_value": 120.0,
+        "decimal_places": 1,
+        "typical_range": [30, 80],
+        "description": "Mức độ âm thanh"
+      }
+    },
+    "control": {
+      "power": {
+        "display_name": "Power State",
+        "unit": "",
+        "data_type": "boolean",
+        "description": "Trạng thái bật/tắt"
+      },
+      "brightness": {
+        "display_name": "Brightness Level",
+        "unit": "%",
+        "data_type": "number",
+        "min_value": 0.0,
+        "max_value": 100.0,
+        "decimal_places": 0,
+        "description": "Độ sáng"
+      },
+      "color": {
+        "display_name": "Color Setting",
+        "unit": "",
+        "data_type": "string",
+        "description": "Màu sắc (hex format: #RRGGBB)"
+      }
+    },
+    "energy": {
+      "energy_usage": {
+        "display_name": "Energy Consumption",
+        "unit": "W",
+        "data_type": "number",
+        "min_value": 0.0,
+        "max_value": 10000.0,
+        "decimal_places": 1,
+        "typical_range": [0, 100],
+        "description": "Công suất tiêu thụ"
+      },
+      "voltage": {
+        "display_name": "Voltage",
+        "unit": "V",
+        "data_type": "number",
+        "min_value": 0.0,
+        "max_value": 500.0,
+        "decimal_places": 1,
+        "typical_range": [220, 240],
+        "description": "Điện áp"
+      },
+      "current": {
+        "display_name": "Current",
+        "unit": "A",
+        "data_type": "number",
+        "min_value": 0.0,
+        "max_value": 100.0,
+        "decimal_places": 2,
+        "typical_range": [0.1, 10],
+        "description": "Dòng điện"
+      }
+    },
+    "security": {
+      "motion": {
+        "display_name": "Motion Detection",
+        "unit": "",
+        "data_type": "boolean",
+        "description": "Phát hiện chuyển động"
+      },
+      "door_open": {
+        "display_name": "Door Status", 
+        "unit": "",
+        "data_type": "boolean",
+        "description": "Trạng thái cửa mở/đóng"
+      },
+      "lock_status": {
+        "display_name": "Lock Status",
+        "unit": "",
+        "data_type": "boolean", 
+        "description": "Trạng thái khóa"
+      },
+      "card_id": {
+        "display_name": "RFID Card ID",
+        "unit": "",
+        "data_type": "string",
+        "description": "ID thẻ RFID"
+      },
+      "user_id": {
+        "display_name": "User ID",
+        "unit": "",
+        "data_type": "string",
+        "description": "ID người dùng"
+      },
+      "access_granted": {
+        "display_name": "Access Granted",
+        "unit": "",
+        "data_type": "boolean",
+        "description": "Cho phép truy cập"
+      }
+    },
+    "device": {
+      "battery_level": {
+        "display_name": "Battery Level",
+        "unit": "%",
+        "data_type": "number",
+        "min_value": 0.0,
+        "max_value": 100.0,
+        "decimal_places": 0,
+        "typical_range": [20, 100],
+        "description": "Mức pin còn lại"
+      }
+    }
+  },
+  "validation_rules": {
+    "data_quality": {
+      "min_quality_score": 0.5,
+      "max_consecutive_failures": 5,
+      "outlier_detection": true,
+      "range_check": true
+    },
+    "device_requirements": {
+      "required_sensors_must_report": true,
+      "max_silent_duration": 300,
+      "validate_sensor_combinations": true
+    }
+  },
+  "mqtt_topics": {
+    "data": "smarthome/{home_id}/data/{device_type}/{device_id}",
+    "status": "smarthome/{home_id}/status/{device_type}/{device_id}",
+    "commands": "smarthome/{home_id}/commands/{device_type}/{device_id}",
+    "discovery": "smarthome/{home_id}/discovery"
+  }
+} 

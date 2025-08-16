@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}Smart Home{% endblock %}</title>
+
+    <!-- Font Awesome 5.x để tương thích class `fas` hiện có -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"
+      integrity="sha512-dym/Y5H1UwZfZb2x7LwP3n3z1fQq3I8Vv9c6cKfXcH6kqGv+o0YwqW8G2i6C9kq7b3q1qJ1JxQFf7Y5q9+Qw3g=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+
+    {% block extra_head %}{% endblock %}
+  </head>
+  <body>
+    {% block content %}{% endblock %} {% block extra_scripts %}{% endblock %}
+  </body>
+</html>
